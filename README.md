@@ -138,6 +138,52 @@ python convert_pptx_batch.py
 
 This is useful when you want to send a presentation's markdown and images together to a downstream LLM for learning or summarization.
 
+### Git workflow for upstream, fork, and feature branches
+
+This repository may be used in a fork-based workflow. A typical setup is:
+
+- `upstream` = the original repository
+- `origin` = your personal fork
+- `main` = your default branch
+
+Pull the latest changes from the original project:
+
+```bash
+git fetch upstream
+git checkout main
+git merge upstream/main
+```
+
+Push updated work to your fork:
+
+```bash
+git push origin main
+```
+
+Create a feature branch for new work:
+
+```bash
+git checkout -b feature/my-change
+```
+
+Commit and push the branch to your fork:
+
+```bash
+git add .
+git commit -m "Describe your change"
+git push -u origin feature/my-change
+```
+
+When you want to update a feature branch from `main`:
+
+```bash
+git checkout feature/my-change
+git merge main
+git push
+```
+
+This helps keep your fork aligned with upstream while allowing isolated feature work.
+
 ### Optional Dependencies
 MarkItDown has optional dependencies for activating various file formats. Earlier in this document, we installed all optional dependencies with the `[all]` option. However, you can also install them individually for more control. For example:
 

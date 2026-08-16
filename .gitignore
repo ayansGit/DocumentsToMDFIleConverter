@@ -133,6 +133,10 @@ ENV/
 env.bak/
 venv.bak/
 
+# Project-generated content
+input_files/
+output_files/
+
 # Spyder project settings
 .spyderproject
 .spyproject

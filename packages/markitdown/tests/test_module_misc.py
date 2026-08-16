@@ -3,6 +3,7 @@ import io
 import os
 import re
 import shutil
+from pathlib import Path
 import pytest
 from unittest.mock import MagicMock
 
@@ -515,6 +516,28 @@ def test_markitdown_exiftool() -> None:
     for key in MP3_TEST_EXIFTOOL:
         target = f"{key}: {MP3_TEST_EXIFTOOL[key]}"
         assert target in result.text_content
+
+
+def test_pptx_images_are_skipped_by_default() -> None:
+    """PPTX image placeholders should not be emitted in markdown by default."""
+    result = MarkItDown().convert(os.path.join(TEST_FILES_DIR, "test.pptx"))
+    assert "![" not in result.markdown
+    assert "data:image" not in result.markdown
+
+
+def test_pptx_images_are_written_to_asset_dir(tmp_path: Path) -> None:
+    """PPTX images should be written to a supplied asset directory and referenced from markdown."""
+    asset_dir = tmp_path / "pptx_assets"
+    result = MarkItDown().convert(
+        os.path.join(TEST_FILES_DIR, "test.pptx"),
+        image_output_dir=str(asset_dir),
+    )
+
+    assert asset_dir.exists()
+    image_files = sorted(asset_dir.glob("*"))
+    assert image_files
+    assert any(path.is_file() for path in image_files)
+    assert any(path.name in result.markdown for path in image_files)
 
 
 def test_markitdown_llm_parameters() -> None:

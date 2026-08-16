@@ -4,6 +4,7 @@ import os
 import io
 import re
 import html
+from pathlib import Path
 
 from typing import BinaryIO, Any
 from operator import attrgetter
@@ -82,6 +83,10 @@ class PptxConverter(DocumentConverter):
         presentation = pptx.Presentation(file_stream)
         md_content = ""
         slide_num = 0
+        image_output_dir = kwargs.get("image_output_dir")
+        if image_output_dir:
+            image_output_dir = Path(image_output_dir)
+            image_output_dir.mkdir(parents=True, exist_ok=True)
         for slide in presentation.slides:
             slide_num += 1
 
@@ -93,6 +98,12 @@ class PptxConverter(DocumentConverter):
                 nonlocal md_content
                 # Pictures
                 if self._is_picture(shape):
+                    # Skip embedding pictures into markdown output by default.
+                    # This prevents broken image references from appearing in the
+                    # generated text for PPTX files.
+                    if not kwargs.get("include_pptx_images", False):
+                        return
+
                     # https://github.com/scanny/python-pptx/pull/512#issuecomment-1713100069
 
                     llm_description = ""
@@ -157,9 +168,14 @@ class PptxConverter(DocumentConverter):
                         b64_string = base64.b64encode(image_blob).decode("utf-8")
                         md_content += f"\n![{alt_text}](data:{content_type};base64,{b64_string})\n"
                     else:
-                        # A placeholder name
                         filename = re.sub(r"\W", "", shape.name) + ".jpg"
-                        md_content += "\n![" + alt_text + "](" + filename + ")\n"
+                        if image_output_dir is not None and image_blob is not None:
+                            asset_path = image_output_dir / filename
+                            asset_path.write_bytes(image_blob)
+                            relative_path = asset_path.name
+                            md_content += "\n![" + alt_text + "](" + relative_path + ")\n"
+                        else:
+                            md_content += "\n![" + alt_text + "](" + filename + ")\n"
 
                 # Tables
                 if self._is_table(shape):

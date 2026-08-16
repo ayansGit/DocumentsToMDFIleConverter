@@ -88,6 +88,56 @@ You can also pipe content:
 cat path-to-file.pdf | markitdown
 ```
 
+### Batch PPTX conversion with asset folders
+
+This project also includes a batch helper for converting many PPTX files at once while keeping extracted slide images in a separate asset folder for Markdown consumers such as ChatGPT.
+
+Before running it, create a source folder for the PowerPoint files you want to convert:
+
+```bash
+cd /Users/ayan/PythonProjects/markitdown
+mkdir -p input_files
+```
+
+Then place your `.pptx` files inside `input_files/`.
+
+Example:
+
+```bash
+cp ~/Downloads/mydeck.pptx input_files/
+```
+
+Run the batch script:
+
+```bash
+source .venv/bin/activate
+python convert_pptx_batch.py
+```
+
+The script will prompt for an output folder name:
+
+```text
+Please enter the output folder name: Test
+```
+
+It will scan every `.pptx` file in `input_files/` and create:
+
+```text
+output_files/Test/            # generated markdown files
+output_files/Test/assets/     # extracted slide images used by those markdown files
+```
+
+If the user leaves the folder name blank, the script exits without running.
+
+Example:
+
+```bash
+python convert_pptx_batch.py
+# Please enter the output folder name: Test
+```
+
+This is useful when you want to send a presentation's markdown and images together to a downstream LLM for learning or summarization.
+
 ### Optional Dependencies
 MarkItDown has optional dependencies for activating various file formats. Earlier in this document, we installed all optional dependencies with the `[all]` option. However, you can also install them individually for more control. For example:
 
